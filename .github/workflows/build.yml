@@ -1,4 +1,4 @@
-name: Build Mukundgarh Mart APK
+name: Build GT App AAB
 
 on:
   push:
@@ -22,36 +22,38 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Sign AAB with Existing Keystore
-        env:
-          KEYSTORE_PATH: signing.keystore
-          KEYSTORE_PASS: K11IERKvluOE
-          KEY_ALIAS: my-key-alias
-          KEY_PASS: K11IERKvluOE
+      - name: Build Signed Release AAB
         run: |
-          cp "$KEYSTORE_PATH" app/signing.keystore
-          gradle assembleDebug bundleRelease --no-daemon --stacktrace \
-            -Pandroid.injected.signing.store.file="$PWD/app/signing.keystore" \
-            -Pandroid.injected.signing.store.password="$KEYSTORE_PASS" \
+          KEYSTORE_PATH="/tmp/gt-app-release.jks"
+          STORE_PASS="GtAppRelease@2026"
+          KEY_ALIAS="gt_app_key"
+          KEY_PASS="GtAppRelease@2026"
+
+          keytool -genkeypair -v \
+            -keystore "$KEYSTORE_PATH" \
+            -storepass "$KEYSTORE_PASS" \
+            -keyalg RSA \
+            -keysize 2048 \
+            -validity 10000 \
+            -alias "$KEY_ALIAS" \
+            -keypass "$KEY_PASS" \
+            -dname "CN=Akshay Kumar Dhendwal, OU=GT App, O=GT App, L=Mukundgarh, S=Rajasthan, C=IN"
+
+          ./gradlew bundleRelease --no-daemon \
+            -Pandroid.injected.signing.store.file="$KEYSTORE_PATH" \
+            -Pandroid.injected.signing.store.password="$STORE_PASS" \
             -Pandroid.injected.signing.key.alias="$KEY_ALIAS" \
             -Pandroid.injected.signing.key.password="$KEY_PASS"
 
-          mkdir -p /tmp/release-bundle
-          cp app/build/outputs/bundle/release/app-release.aab /tmp/release-bundle/app-release.aab
+          mkdir -p /tmp/gt-release
+          cp app/build/outputs/bundle/release/app-release.aab /tmp/gt-release/app-release.aab
+          cp "$KEYSTORE_PATH" /tmp/gt-release/gt-app-release.jks
 
-      - name: Upload Debug APK
+      - name: Upload GT App AAB and Keystore
         uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: mukundgarh-mart-debug-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
-          if-no-files-found: ignore
-
-      - name: Upload Signed Release AAB
-        uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: mukundgarh-mart-release-aab
-          path: /tmp/release-bundle/app-release.aab
+          name: gt-app-release
+          path: /tmp/gt-release/*
           if-no-files-found: ignore
           
