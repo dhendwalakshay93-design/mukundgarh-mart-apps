@@ -22,9 +22,32 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Build Debug APK and Release AAB
+      - name: Generate Release Keystore and Sign AAB
+        env:
+          KEYSTORE_PATH: /tmp/mukundgarh-release.jks
+          KEYSTORE_PASS: MukundgarhMart@2026
+          KEY_ALIAS: mukundgarh_key
+          KEY_PASS: MukundgarhMart@2026
         run: |
-          gradle assembleDebug bundleRelease --no-daemon
+          keytool -genkeypair -v \
+            -keystore "$KEYSTORE_PATH" \
+            -storepass "$KEYSTORE_PASS" \
+            -keyalg RSA \
+            -keysize 2048 \
+            -validity 10000 \
+            -alias "$KEY_ALIAS" \
+            -keypass "$KEY_PASS" \
+            -dname "CN=Akshay Kumar Dhendwal, OU=Mukundgarh Mart, O=Mukundgarh Mart, L=Mukundgarh, S=Rajasthan, C=IN"
+
+          gradle assembleDebug bundleRelease --no-daemon \
+            -Pandroid.injected.signing.store.file="$KEYSTORE_PATH" \
+            -Pandroid.injected.signing.store.password="$KEYSTORE_PASS" \
+            -Pandroid.injected.signing.key.alias="$KEY_ALIAS" \
+            -Pandroid.injected.signing.key.password="$KEY_PASS"
+
+          mkdir -p /tmp/release-bundle
+          cp app/build/outputs/bundle/release/app-release.aab /tmp/release-bundle/app-release.aab
+          cp "$KEYSTORE_PATH" /tmp/release-bundle/mukundgarh-release.jks
 
       - name: Upload Debug APK
         uses: actions/upload-artifact@v4
@@ -34,10 +57,11 @@ jobs:
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: ignore
 
-      - name: Upload Release AAB
+      - name: Upload Signed Release AAB and Keystore
         uses: actions/upload-artifact@v4
         if: always()
         with:
           name: mukundgarh-mart-release-aab
-          path: app/build/outputs/bundle/release/app-release.aab
+          path: /tmp/release-bundle/*
           if-no-files-found: ignore
+          
