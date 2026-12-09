@@ -4,11 +4,11 @@ plugins {
 }
 
 android {
-    namespace = "dev.workers.dhendwalakshay93.green_brook_a4ef.twa"
+    namespace = "com.mukundgarh.shop"
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "dev.workers.dhendwalakshay93.green_brook_a4ef.twa"
+        applicationId = "com.mukundgarh.shop"
         minSdk = 24
         targetSdk = 35
         versionCode = 1
