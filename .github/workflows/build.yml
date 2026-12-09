@@ -25,13 +25,13 @@ jobs:
       - name: Build Signed Release AAB
         run: |
           KEYSTORE_PATH="/tmp/gt-app-release.jks"
-          STORE_PASS="GtAppRelease@2026"
+          STORE_PASS="GtAppRelease2026"
           KEY_ALIAS="gt_app_key"
-          KEY_PASS="GtAppRelease@2026"
+          KEY_PASS="GtAppRelease2026"
 
           keytool -genkeypair -v \
             -keystore "$KEYSTORE_PATH" \
-            -storepass "$KEYSTORE_PASS" \
+            -storepass "$STORE_PASS" \
             -keyalg RSA \
             -keysize 2048 \
             -validity 10000 \
