@@ -1,4 +1,4 @@
-name: Build Mukundgarh Mart APK
+Name: Build Mukundgarh Mart APK
 
 on:
   push:
@@ -22,23 +22,13 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Generate Release Keystore and Sign AAB
+      - name: Sign AAB with Existing Keystore
         env:
-          KEYSTORE_PATH: /tmp/mukundgarh-release.jks
-          KEYSTORE_PASS: MukundgarhMart@2026
-          KEY_ALIAS: mukundgarh_key
-          KEY_PASS: MukundgarhMart@2026
+          KEYSTORE_PATH: signing.keystore
+          KEYSTORE_PASS: K11IERKvluOE
+          KEY_ALIAS: my-key-alias
+          KEY_PASS: K11IERKvluOE
         run: |
-          keytool -genkeypair -v \
-            -keystore "$KEYSTORE_PATH" \
-            -storepass "$KEYSTORE_PASS" \
-            -keyalg RSA \
-            -keysize 2048 \
-            -validity 10000 \
-            -alias "$KEY_ALIAS" \
-            -keypass "$KEY_PASS" \
-            -dname "CN=Akshay Kumar Dhendwal, OU=Mukundgarh Mart, O=Mukundgarh Mart, L=Mukundgarh, S=Rajasthan, C=IN"
-
           gradle assembleDebug bundleRelease --no-daemon \
             -Pandroid.injected.signing.store.file="$KEYSTORE_PATH" \
             -Pandroid.injected.signing.store.password="$KEYSTORE_PASS" \
@@ -47,7 +37,6 @@ jobs:
 
           mkdir -p /tmp/release-bundle
           cp app/build/outputs/bundle/release/app-release.aab /tmp/release-bundle/app-release.aab
-          cp "$KEYSTORE_PATH" /tmp/release-bundle/mukundgarh-release.jks
 
       - name: Upload Debug APK
         uses: actions/upload-artifact@v4
@@ -57,11 +46,11 @@ jobs:
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: ignore
 
-      - name: Upload Signed Release AAB and Keystore
+      - name: Upload Signed Release AAB
         uses: actions/upload-artifact@v4
         if: always()
         with:
           name: mukundgarh-mart-release-aab
-          path: /tmp/release-bundle/*
+          path: /tmp/release-bundle/app-release.aab
           if-no-files-found: ignore
           
