@@ -39,7 +39,7 @@ jobs:
             -keypass "$KEY_PASS" \
             -dname "CN=Akshay Kumar Dhendwal, OU=GT App, O=GT App, L=Mukundgarh, S=Rajasthan, C=IN"
 
-          ./gradlew bundleRelease --no-daemon \
+          gradle bundleRelease --no-daemon \
             -Pandroid.injected.signing.store.file="$KEYSTORE_PATH" \
             -Pandroid.injected.signing.store.password="$STORE_PASS" \
             -Pandroid.injected.signing.key.alias="$KEY_ALIAS" \
