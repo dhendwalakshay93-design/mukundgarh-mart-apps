@@ -4,11 +4,11 @@ plugins {
 }
 
 android {
-    namespace = "com.mukundgarh.mart"
+    namespace = "shop.mukundgarh.mart"
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.mukundgarh.mart"
+        applicationId = "shop.mukundgarh.mart"
         minSdk = 24
         targetSdk = 36
         versionCode = 1
